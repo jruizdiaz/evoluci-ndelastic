@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Evolución de las TIC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0d0f;
+      --bg2: #141418;
+      --bg3: #1c1c22;
+      --border: rgba(255,255,255,0.08);
+      --border-hover: rgba(255,255,255,0.16);
+      --text: #f0ede8;
+      --muted: #8a8784;
+      --dim: #4a4845;
+
+      --blue:   #4a9eff;
+      --blue-bg: rgba(74,158,255,0.10);
+      --teal:   #2dd4a0;
+      --teal-bg: rgba(45,212,160,0.10);
+      --purple: #a78bfa;
+      --purple-bg: rgba(167,139,250,0.10);
+      --amber:  #f5a623;
+      --amber-bg: rgba(245,166,35,0.10);
+      --coral:  #ff6b6b;
+      --coral-bg: rgba(255,107,107,0.10);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── grain overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
+    }
+
+    /* ── header ── */
+    header {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 3.5rem 1.5rem 2.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 8vw, 3rem);
+      font-weight: 400;
+      line-height: 1.1;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+    }
+
+    header h1 em {
+      font-style: italic;
+      color: var(--muted);
+    }
+
+    header p {
+      font-size: 14px;
+      color: var(--muted);
+      max-width: 280px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* ── era nav dots ── */
+    .era-nav {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 1.25rem 1rem 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .era-pip {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s, opacity 0.2s;
+      opacity: 0.35;
+    }
+    .era-pip:hover, .era-pip.active { opacity: 1; transform: scale(1.4); }
+
+    /* ── main timeline ── */
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 0 0 5rem;
+    }
+
+    /* ── era section ── */
+    .era {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .era-toggle {
+      width: 100%;
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 1.25rem 1.5rem;
+      text-align: left;
+      transition: background 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .era-toggle:hover { background: rgba(255,255,255,0.03); }
+    .era-toggle:active { background: rgba(255,255,255,0.05); }
+
+    .era-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+      transition: transform 0.3s;
+    }
+    .era-toggle:hover .era-icon { transform: scale(1.08); }
+
+    .era-meta { flex: 1; min-width: 0; }
+
+    .era-name {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .era-span {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .era-count {
+      font-size: 11px;
+      color: var(--muted);
+      flex-shrink: 0;
+      margin-right: 4px;
+    }
+
+    .era-arrow {
+      width: 18px; height: 18px;
+      color: var(--dim);
+      transition: transform 0.3s, color 0.2s;
+      flex-shrink: 0;
+    }
+    .era-toggle[aria-expanded="true"] .era-arrow { transform: rotate(180deg); color: var(--muted); }
+
+    /* ── collapsible body ── */
+    .era-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.38s cubic-bezier(0.4,0,0.2,1);
+    }
+    .era-body.open { grid-template-rows: 1fr; }
+    .era-inner { overflow: hidden; }
+
+    /* ── events list ── */
+    .events {
+      position: relative;
+      padding: 0.25rem 1.5rem 1.25rem 1.5rem;
+    }
+
+    /* vertical rule */
+    .events::before {
+      content: '';
+      position: absolute;
+      left: 2.35rem;
+      top: 0;
+      bottom: 1.25rem;
+      width: 1px;
+    }
+
+    .event {
+      display: flex;
+      gap: 14px;
+      padding: 0.7rem 0;
+      position: relative;
+      animation: fadeUp 0.3s ease both;
+    }
+
+    .event:nth-child(1) { animation-delay: 0.03s; }
+    .event:nth-child(2) { animation-delay: 0.07s; }
+    .event:nth-child(3) { animation-delay: 0.11s; }
+    .event:nth-child(4) { animation-delay: 0.15s; }
+    .event:nth-child(5) { animation-delay: 0.19s; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .event-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 5px;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 0 0 3px var(--bg);
+    }
+
+    .event-content { flex: 1; }
+
+    .event-year {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      margin-bottom: 2px;
+    }
+
+    .event-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 3px;
+      line-height: 1.3;
+    }
+
+    .event-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ── footer ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 11px;
+      color: var(--dim);
+      border-top: 1px solid var(--border);
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--text); }
+
+    /* ── color themes per era ── */
+    .era-blue   .era-icon { background: var(--blue-bg); color: var(--blue); }
+    .era-blue   .events::before { background: linear-gradient(to bottom, var(--blue), transparent); }
+    .era-blue   .event-dot { background: var(--blue); }
+    .era-blue   .event-year { color: var(--blue); }
+    .era-blue   .era-pip { background: var(--blue); }
+
+    .era-teal   .era-icon { background: var(--teal-bg); color: var(--teal); }
+    .era-teal   .events::before { background: linear-gradient(to bottom, var(--teal), transparent); }
+    .era-teal   .event-dot { background: var(--teal); }
+    .era-teal   .event-year { color: var(--teal); }
+    .era-teal   .era-pip { background: var(--teal); }
+
+    .era-purple .era-icon { background: var(--purple-bg); color: var(--purple); }
+    .era-purple .events::before { background: linear-gradient(to bottom, var(--purple), transparent); }
+    .era-purple .event-dot { background: var(--purple); }
+    .era-purple .event-year { color: var(--purple); }
+    .era-purple .era-pip { background: var(--purple); }
+
+    .era-amber  .era-icon { background: var(--amber-bg); color: var(--amber); }
+    .era-amber  .events::before { background: linear-gradient(to bottom, var(--amber), transparent); }
+    .era-amber  .event-dot { background: var(--amber); }
+    .era-amber  .event-year { color: var(--amber); }
+    .era-amber  .era-pip { background: var(--amber); }
+
+    .era-coral  .era-icon { background: var(--coral-bg); color: var(--coral); }
+    .era-coral  .events::before { background: linear-gradient(to bottom, var(--coral), transparent); }
+    .era-coral  .event-dot { background: var(--coral); }
+    .era-coral  .event-year { color: var(--coral); }
+    .era-coral  .era-pip { background: var(--coral); }
+
+    /* ── scroll reveal ── */
+    .era { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
+    .era.visible { opacity: 1; transform: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .era, .event { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <p class="header-eyebrow">Historia · Tecnología · Comunicación</p>
+  <h1>Evolución de<br/><em>las TIC</em></h1>
+  <p>Un recorrido por los hitos que transformaron cómo nos comunicamos e informamos.</p>
+</header>
+
+<!-- nav dots -->
+<nav class="era-nav" aria-label="Eras de la historia TIC">
+  <button class="era-pip era-blue"   aria-label="Ir a Telecomunicaciones"></button>
+  <button class="era-pip era-teal"   aria-label="Ir a Era digital"></button>
+  <button class="era-pip era-purple" aria-label="Ir a Internet y redes"></button>
+  <button class="era-pip era-amber"  aria-label="Ir a Era móvil y social"></button>
+  <button class="era-pip era-coral"  aria-label="Ir a IA y futuro"></button>
+</nav>
+
+<main>
+
+  <!-- 1. Telecomunicaciones -->
+  <section class="era era-blue" id="era-0">
+    <button class="era-toggle" aria-expanded="false" aria-controls="body-0">
+      <div class="era-icon">📡</div>
+      <div class="era-meta">
+        <div class="era-name">Telecomunicaciones</div>
+        <div class="era-span">1844 – 1940</div>
+      </div>
+      <span class="era-count">4 hitos</span>
+      <svg class="era-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="era-body" id="body-0">
+      <div class="era-inner">
+        <div class="events">
+          <div class="event">
+            <div class="event-dot"></div>
+            <div class="event-content">
+              <div class="event-year">1844</div>
+              <div class="event-title">Telégrafo eléctrico</div>
+              <div class="event-desc">Samuel Morse envía el primer mensaje telegráfico a larga distancia entre Washington y Baltimore, iniciando la era de la comunicación eléctrica.</div>
+            </div>
+          </div>
+          <div class="event">
+            <div class="event-dot"></div>
+            <div class="event-content">
+              <div class="event-year">1876</div>
+              <div class="event-title">Teléfono</div>
+              <div class="event-desc">Alexander Graham Bell patenta el teléfono, revolucionando la comunicación de voz a distancia y acercando a las personas por primera vez.</div>
+            </div>
+          </div>
+          <div class="event">
+            <div class="event-dot"></div>
+            <div class="event-content">
+              <div class="event-year">1895</div>
+              <div class="event-title">Radio inalámbrica</div>
+              <div class="event-desc">Guglielmo Marconi logra la primera transmisión inalámbrica, abriendo la era de las comunicaciones sin cable a escala global.</div>
+            </div>
+          </div>
+          <div class="event">
+            <div class="event-dot"></div>
+            <div class="event-content">
+              <div class="event-year">1926</div>
+              <div class="event-title">Televisión</div>
+              <div class="event-desc">John Logie Baird demuestra el primer sistema de televisión funcional, fusionando imagen y sonido en un medio de masas transformador.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Era digital -->
+  <section class="era era-teal" id="era-1">
+    <button class="era-toggle" aria-expanded="false" aria-controls="body-1">
+      <div class="era-icon">💻</div>
+      <div class="era-meta">
+        <div class="era-name">Era digital</div>
+        <div class="era-span">1945 – 1980</div>
+      </div>
+      <span class="era-count">4 hitos</span>
+      <svg class="era-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="era-body" id="body-1">
+      <div class="era-inner">
+        <div class="events">
+          <div class="event">
+            <div class="event-dot"></div>
+            <div class="event-content">
+              <div class="event-year">1945</div>
+              <div class="event-title">Primeras computadoras</div>
+              <div class="event-desc">ENIAC, una de las primeras computadoras electrónicas de propósito general, es puesta en marcha en la Universidad de Pensilvania.</div>
+            </div>
+          </div>
+          <div class="event">
+            <div class="event-dot"></div>
+            <div class="event-content">
+              <div class="event-year">1958</div>
+              <div class="event-title">Circuito integrado</div>
+              <div class="event-desc">Jack Kilby inventa el chip integrado en Texas Instruments, sentando la base de todos los dispositivos electrónicos modernos.</div>
+            </div>
+          </div>
+          <div class="event">
+            <div class="event-dot"></div>
+            <div class="event-content">
+              <div class="event-year">1971</div>
+              <div class="event-title">Microprocesador</div>
+              <div class="event-desc">Intel lanza el 4004, el primer microprocesador comercial, miniaturizando la computación y haciéndola accesible a nuevas industrias.</div>
+            </div>
+          </div>
+          <div class="event">
+            <div class="event-dot"></div>
+            <div class="event-content">
+              <div class="event-year">1975</div>
+              <div class="event-title">PC personal</div>
+              <div class="event-desc">El Altair 8800 inaugura la era de la computadora personal accesible, inspirando a una generación de emprendedores tecnológicos.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Internet -->
+  <section class="era era-purple" id="era-2">
+    <button class="era-toggle" aria-expanded="false" aria-controls="body-2">
+      <div class="era-icon">🌐</div>
+      <div class="era-meta">
+        <div class="era-name">Internet y redes</div>
+        <div class="era-span">1983 – 2000</div>
+      </div>
+      <span class="era-count">4 hitos</span>
+      <svg class="era-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="era-body" id="body-2">
+      <div class="era-inner">
+        <div class="events">
+          <div class="event">
+            <div class="event-dot"></div>
+            <div class="event-content">
+              <div class="event-year">1983</div>
+              <div class="event-title">Protocolo TCP/IP</div>
+              <div class="event-desc">ARPANET adopta TCP/IP como protocolo estándar, sentando las bases técnicas de internet tal como la conocemos hoy.</div>
+            </div>
+          </div>
+          <div class="event">
+            <div class="event-dot"></div>
+            <div class="event-content">
+              <div class="event-year">1989</div>
+              <div class="event-title">World Wide Web</div>
+              <div class="event-desc">Tim Berners-Lee propone la WWW en el CERN, conectando documentos hipertextuales en una red global de información abierta.</div>
+            </div>
+          </div>
+          <div class="event">
+            <div class="event-dot"></div>
+            <div class="event-content">
+              <div class="event-year">1993</div>
+              <div class="event-title">Navegador gráfico Mosaic</div>
+              <div class="event-desc">Mosaic democratiza el acceso a internet con una interfaz gráfica intuitiva, llevando la web al público general por primera vez.</div>
+            </div>
+          </div>
+          <div class="event">
+            <div class="event-dot"></div>
+            <div class="event-content">
+              <div class="event-year">1998</div>
+              <div class="event-title">Google</div>
+              <div class="event-desc">Larry Page y Sergey Brin fundan Google, transformando radicalmente cómo las personas buscan y acceden a la información en la web.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Móvil y social -->
+  <section class="era era-amber" id="era-3">
+    <button class="era-toggle" aria-expanded="false" aria-controls="body-3">
+      <div class="era-icon">📱</div>
+      <div class="era-meta">
+        <div class="era-name">Era móvil y social</div>
+        <div class="era-span">2001 – 2015</div>
+      </div>
+      <span class="era-count">5 hitos</span>
+      <svg class="era-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="era-body" id="body-3">
+      <div class="era-inner">
+        <div class="events">
+          <div class="event">
+            <div class="event-dot"></div>
+            <div class="event-content">
+              <div class="event-year">2001</div>
+              <div class="event-title">Redes 3G</div>
+              <div class="event-desc">Las redes de tercera generación permiten internet móvil de banda ancha, conectando a millones de personas desde sus teléfonos.</div>
+            </div>
+          </div>
+          <div class="event">
+            <div class="event-dot"></div>
+            <div class="event-content">
+              <div class="event-year">2004</div>
+              <div class="event-title">Redes sociales</div>
+              <div class="event-desc">Facebook nace en Harvard e inaugura una era de comunicación masiva, participativa y global que redefine las relaciones humanas.</div>
+            </div>
+          </div>
+          <div class="event">
+            <div class="event-dot"></div>
+            <div class="event-content">
+              <div class="event-year">2007</div>
+              <div class="event-title">iPhone y smartphones</div>
+              <div class="event-desc">Apple presenta el iPhone, fusionando teléfono, internet y computadora en un solo dispositivo de bolsillo que cambia todo.</div>
+            </div>
+          </div>
+          <div class="event">
+            <div class="event-dot"></div>
+            <div class="event-content">
+              <div class="event-year">2010</div>
+              <div class="event-title">Cloud computing</div>
+              <div class="event-desc">La computación en la nube madura: AWS, Azure y Google Cloud democratizan infraestructura digital a escala mundial.</div>
+            </div>
+          </div>
+          <div class="event">
+            <div class="event-dot"></div>
+            <div class="event-content">
+              <div class="event-year">2012</div>
+              <div class="event-title">Internet de las cosas (IoT)</div>
+              <div class="event-desc">Los objetos cotidianos se conectan a internet, expandiendo las TIC más allá de pantallas hacia el entorno físico completo.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. IA y futuro -->
+  <section class="era era-coral" id="era-4">
+    <button class="era-toggle" aria-expanded="true" aria-controls="body-4">
+      <div class="era-icon">🤖</div>
+      <div class="era-meta">
+        <div class="era-name">IA y futuro</div>
+        <div class="era-span">2016 – hoy</div>
+      </div>
+      <span class="era-count">4 hitos</span>
+      <svg class="era-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="era-body open" id="body-4">
+      <div class="era-inner">
+        <div class="events">
+          <div class="event">
+            <div class="event-dot"></div>
+            <div class="event-content">
+              <div class="event-year">2016</div>
+              <div class="event-title">Inteligencia artificial profunda</div>
+              <div class="event-desc">AlphaGo de DeepMind vence al campeón mundial de Go, marcando un hito histórico en el aprendizaje por refuerzo y la IA moderna.</div>
+            </div>
+          </div>
+          <div class="event">
+            <div class="event-dot"></div>
+            <div class="event-content">
+              <div class="event-year">2020</div>
+              <div class="event-title">Redes 5G</div>
+              <div class="event-desc">El despliegue masivo de 5G habilita velocidades ultrarrápidas y latencia mínima, abriendo nuevas posibilidades para IoT y realidad extendida.</div>
+            </div>
+          </div>
+          <div class="event">
+            <div class="event-dot"></div>
+            <div class="event-content">
+              <div class="event-year">2022</div>
+              <div class="event-title">IA generativa</div>
+              <div class="event-desc">ChatGPT y modelos similares llevan la IA al público general, transformando radicalmente el trabajo creativo, la educación y la productividad.</div>
+            </div>
+          </div>
+          <div class="event">
+            <div class="event-dot"></div>
+            <div class="event-content">
+              <div class="event-year">2024</div>
+              <div class="event-title">IA multimodal</div>
+              <div class="event-desc">Los modelos de IA procesan texto, imagen, audio y video en tiempo real, integrando múltiples "sentidos" digitales en una sola interfaz.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Evolución de las TIC &nbsp;·&nbsp; <a href="https://github.com" target="_blank" rel="noopener">Ver en GitHub</a></p>
+</footer>
+
+<script>
+  /* ── toggle ── */
+  document.querySelectorAll('.era-toggle').forEach((btn, i) => {
+    btn.addEventListener('click', () => {
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', !expanded);
+      const body = document.getElementById(btn.getAttribute('aria-controls'));
+      body.classList.toggle('open', !expanded);
+    });
+  });
+
+  /* ── nav dots ── */
+  const pips = document.querySelectorAll('.era-pip');
+  const eras = document.querySelectorAll('.era');
+
+  pips.forEach((pip, i) => {
+    pip.addEventListener('click', () => {
+      eras[i].scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // auto-open
+      const btn = eras[i].querySelector('.era-toggle');
+      const body = document.getElementById(btn.getAttribute('aria-controls'));
+      if (btn.getAttribute('aria-expanded') === 'false') {
+        btn.setAttribute('aria-expanded', 'true');
+        body.classList.add('open');
+      }
+    });
+  });
+
+  /* ── active pip on scroll ── */
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const idx = [...eras].indexOf(e.target);
+        pips.forEach((p, i) => p.classList.toggle('active', i === idx));
+      }
+    });
+  }, { threshold: 0.4 });
+  eras.forEach(e => observer.observe(e));
+
+  /* ── scroll reveal ── */
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); revealObs.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  eras.forEach(e => revealObs.observe(e));
+</script>
+</body>
+</html>
